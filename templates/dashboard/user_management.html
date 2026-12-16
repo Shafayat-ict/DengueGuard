@@ -1,0 +1,133 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DengueGuard | User Management</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .user-management-container {
+            padding: 30px;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background: white;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .user-table th {
+            background: #163b65;
+            color: white;
+        }
+
+        .user-table tr:nth-child(even) {
+            background: #f5f7fa;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #163b65;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="user-management-container">
+
+        <h1>User Management</h1>
+
+        <p>Manage DengueGuard system users.</p>
+
+        <h3>Total Users: {{ users|length }}</h3>
+
+        <table class="user-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+                    <td>{{ user.id }}</td>
+
+                    <td>{{ user.username }}</td>
+
+                    <td>
+                        {{ user.first_name }} {{ user.last_name }}
+                    </td>
+
+                    <td>{{ user.email|default:"Not provided" }}</td>
+
+                    <td>
+                        {% if user.is_superuser %}
+                            Superadmin
+                        {% else %}
+                            {% for group in user.groups.all %}
+                                {{ group.name }}
+                            {% empty %}
+                                No Role
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <a href="{% url 'dashboard_home' %}" class="back-link">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

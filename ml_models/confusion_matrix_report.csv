@@ -1,0 +1,9 @@
+Model Type,Model,TN,FP,FN,TP
+Early Risk,Logistic Regression,39,54,41,66
+Early Risk,Naive Bayes,49,44,47,60
+Early Risk,Decision Tree,0,93,9,98
+Early Risk,KNN,37,56,50,57
+Test-Based,Logistic Regression,93,0,1,106
+Test-Based,Naive Bayes,93,0,1,106
+Test-Based,Decision Tree,93,0,1,106
+Test-Based,KNN,93,0,1,106

@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DengueGuard | Patient Details</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .detail-container {
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .detail-card {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .section-title {
+            color: #087f8c;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container detail-container">
+
+    <div class="card detail-card shadow-sm">
+
+        <div class="card-header bg-info text-white p-3">
+            <h4 class="mb-0">Patient Information</h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="section-title">Patient Profile</h5>
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>Patient Name</th>
+                    <td>{{ patient.name }}</td>
+                </tr>
+
+                <tr>
+                    <th>Age</th>
+                    <td>{{ patient.age }}</td>
+                </tr>
+
+                <tr>
+                    <th>Gender</th>
+                    <td>{{ patient.gender }}</td>
+                </tr>
+
+                <tr>
+                    <th>Area</th>
+                    <td>{{ patient.area }}</td>
+                </tr>
+
+                <tr>
+                    <th>Area Type</th>
+                    <td>{{ patient.area_type }}</td>
+                </tr>
+
+                <tr>
+                    <th>House Type</th>
+                    <td>{{ patient.house_type }}</td>
+                </tr>
+
+            </table>
+
+
+            <h5 class="section-title mt-4">
+                Clinical Symptoms
+            </h5>
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>Fever</th>
+                    <td>{{ patient.fever|yesno:"Yes,No" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Headache</th>
+                    <td>{{ patient.headache|yesno:"Yes,No" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Vomiting</th>
+                    <td>{{ patient.vomiting|yesno:"Yes,No" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Joint Pain</th>
+                    <td>{{ patient.joint_pain|yesno:"Yes,No" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Rash</th>
+                    <td>{{ patient.rash|yesno:"Yes,No" }}</td>
+                </tr>
+
+            </table>
+
+
+            <h5 class="section-title mt-4">
+                Laboratory Test Results
+            </h5>
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>NS1</th>
+                    <td>{{ patient.ns1 }}</td>
+                </tr>
+
+                <tr>
+                    <th>IgG</th>
+                    <td>{{ patient.igg }}</td>
+                </tr>
+
+                <tr>
+                    <th>IgM</th>
+                    <td>{{ patient.igm }}</td>
+                </tr>
+
+            </table>
+
+
+            <div class="alert alert-info mt-4">
+
+                <strong>Machine Learning Prediction</strong>
+
+                <p class="mb-0">
+                    ML Prediction integration is pending.
+                    Patient information has been saved successfully.
+                </p>
+
+            </div>
+
+
+            <a href="{% url 'patient_create' %}"
+               class="btn btn-info text-white">
+
+                Add Another Patient
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

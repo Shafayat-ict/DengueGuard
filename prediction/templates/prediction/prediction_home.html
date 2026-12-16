@@ -1,0 +1,154 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DengueGuard | Patient Prediction</title>
+
+    <link rel="stylesheet" href="{% static 'css/prediction.css' %}">
+</head>
+
+<body>
+
+    <div class="page-container">
+
+        <header class="header">
+            <div class="brand">
+                <h2>DengueGuard</h2>
+                <p>Machine Learning-Based Dengue Prediction</p>
+            </div>
+
+            <a href="/" class="home-btn">Home</a>
+        </header>
+
+        <main class="main-content">
+
+            <section class="form-heading">
+                <h1>Patient Dengue Prediction</h1>
+                <p>Enter patient information to perform an experimental prediction.</p>
+            </section>
+
+            <section class="prediction-card">
+
+                <form method="POST" action="">
+                    {% csrf_token %}
+
+                    <h3 class="section-title">Patient Information</h3>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age"
+                                   min="1" max="120"
+                                   placeholder="Enter patient age" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="area">Area</label>
+                            <input type="text" id="area" name="area"
+                                   placeholder="Enter area name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="area_type">Area Type</label>
+                            <select id="area_type" name="area_type" required>
+                                <option value="">Select Area Type</option>
+                                <option value="Developed">Developed</option>
+                                <option value="Undeveloped">Undeveloped</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="house_type">House Type</label>
+                            <select id="house_type" name="house_type" required>
+                                <option value="">Select House Type</option>
+                                <option value="Building">Building</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <h3 class="section-title diagnostic-title">
+                        Diagnostic Test Information
+                    </h3>
+
+                    <p class="section-description">
+                        Select the available diagnostic test results.
+                    </p>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="ns1">NS1 Test</label>
+                            <select id="ns1" name="ns1" required>
+                                <option value="">Select Result</option>
+                                <option value="1">Positive</option>
+                                <option value="0">Negative</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="igg">IgG Test</label>
+                            <select id="igg" name="igg" required>
+                                <option value="">Select Result</option>
+                                <option value="1">Positive</option>
+                                <option value="0">Negative</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="igm">IgM Test</label>
+                            <select id="igm" name="igm" required>
+                                <option value="">Select Result</option>
+                                <option value="1">Positive</option>
+                                <option value="0">Negative</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="reset-btn">
+                            Clear Form
+                        </button>
+
+                        <button type="submit" class="predict-btn">
+                            Predict Dengue
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="notice">
+                    <strong>Research Notice:</strong>
+                    This form is for academic research and experimental
+                    machine learning purposes only. It does not provide
+                    a medical diagnosis.
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer>
+            <p>© 2026 DengueGuard | Academic PGDIT Project</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1212 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DengueGuard | Dashboard</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    
+<nav class="navbar">
+
+    <div class="logo">
+        DengueGuard
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">Home</a>
+        <a href="/dashboard/">Dashboard</a>
+        <a href="/admin/">Admin</a>
+
+        {% if user.is_authenticated %}
+
+            <span style="color:white; margin-left:12px;">
+                {{ user.username }}
+            </span>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  style="display:inline; margin-left:12px;">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                    style="
+                        background:#e63946;
+                        color:white;
+                        border:none;
+                        padding:9px 18px;
+                        border-radius:7px;
+                        font-weight:600;
+                        cursor:pointer;
+                    ">
+                    Logout
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="dashboard">
+
+<!-- Risk Summary Cards -->
+
+<div class="risk-summary">
+
+    <div class="risk-card high-card">
+        <h3>High Risk Areas</h3>
+        <h2>{{ high_risk_areas }}</h2>
+    </div>
+
+    <div class="risk-card medium-card">
+        <h3>Medium Risk Areas</h3>
+        <h2>{{ medium_risk_areas }}</h2>
+    </div>
+
+    <div class="risk-card low-card">
+        <h3>Low Risk Areas</h3>
+        <h2>{{ low_risk_areas }}</h2>
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     PATIENT STATISTICS CARDS
+=========================================== -->
+
+<div class="patient-stats">
+
+    <div class="patient-stat-card">
+        <h3>Total Patients</h3>
+        <h2>{{ total_patients|default:0 }}</h2>
+    </div>
+
+    <div class="patient-stat-card positive-stat">
+        <h3>Dengue Positive</h3>
+        <h2>{{ dengue_positive|default:0 }}</h2>
+    </div>
+
+    <div class="patient-stat-card negative-stat">
+        <h3>Dengue Negative</h3>
+        <h2>{{ dengue_negative|default:0 }}</h2>
+    </div>
+
+    <div class="patient-stat-card area-stat">
+        <h3>Total Areas</h3>
+        <h2>{{ total_areas|default:0 }}</h2>
+    </div>
+
+</div>
+
+
+        <h2>Dengue Data Visualization</h2>
+
+        <p class="dashboard-description">
+            Analyze dengue patient data through interactive charts.
+        </p>
+
+
+<!-- ==========================================
+     DENGUEGUARD ANALYTICS DASHBOARD
+=========================================== -->
+
+<section class="dashboard-analytics">
+
+    <!-- Dashboard Section Title -->
+    <div class="section-header">
+        <h2> Dengue Analytics Dashboard</h2>
+        <p>
+            Patient Distribution, Diagnostic Analysis
+            and Dengue Risk Monitoring
+        </p>
+    </div>
+
+
+    <!-- ======================================
+         SECTION 1: BASIC PATIENT ANALYSIS
+    ======================================= -->
+
+    <div class="chart-section">
+
+        <h2 class="chart-section-title">
+            01. Patient Overview
+        </h2>
+
+        <div class="charts-container">
+
+            <div class="chart-card">
+                <h3>Dengue Positive vs Negative</h3>
+                <canvas id="outcomeChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Gender-wise Patient Distribution</h3>
+                <canvas id="genderChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Age Distribution</h3>
+                <canvas id="ageChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Area-wise Patient Distribution</h3>
+                <canvas id="areaChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SECTION 2: ENVIRONMENTAL & HOUSING
+    ======================================= -->
+
+    <div class="chart-section">
+
+        <h2 class="chart-section-title">
+            02. Area & Housing Analysis
+        </h2>
+
+        <div class="charts-container">
+
+            <div class="chart-card">
+                <h3>Developed vs Undeveloped Areas</h3>
+                <canvas id="areaTypeChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>House Type Distribution</h3>
+                <canvas id="houseTypeChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SECTION 3: DIAGNOSTIC TEST ANALYSIS
+    ======================================= -->
+
+    <div class="chart-section">
+
+        <h2 class="chart-section-title">
+            03. Diagnostic Test Analysis
+        </h2>
+
+        <div class="charts-container">
+
+            <div class="chart-card">
+                <h3>NS1 Test Analysis</h3>
+                <canvas id="ns1Chart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>IgG Test Analysis</h3>
+                <canvas id="iggChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>IgM Test Analysis</h3>
+                <canvas id="igmChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Diagnostic Test vs Dengue Outcome</h3>
+                <canvas id="diagnosticRiskChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SECTION 4: ADVANCED DENGUE RISK ANALYSIS
+    ======================================= -->
+
+    <div class="chart-section">
+
+        <h2 class="chart-section-title">
+            04. Advanced Dengue Risk Analysis
+        </h2>
+
+        <div class="charts-container">
+
+            <div class="chart-card">
+                <h3>Area-wise Dengue Positive Rate (%)</h3>
+                <canvas id="areaRiskChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>AreaType-wise Dengue Positive Rate (%)</h3>
+                <canvas id="areaTypeRiskChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>HouseType-wise Dengue Positive Rate (%)</h3>
+                <canvas id="houseTypeRiskChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Gender-wise Dengue Positive Rate (%)</h3>
+                <canvas id="genderRiskChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Age Group-wise Dengue Positive Rate (%)</h3>
+                <canvas id="ageRiskChart"></canvas>
+            </div>
+            <!-- Early Risk Model Performance -->
+
+            <div class="chart-card">
+                <h3>Early Risk Prediction - Model Performance</h3>
+                <canvas id="earlyModelChart"></canvas>
+            </div>
+
+            <!-- Diagnostic Model Performance -->
+
+            <div class="chart-card">
+                <h3>Test-Based Classification - Model Performance</h3>
+                <canvas id="diagnosticModelChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SECTION 5: AREA-WISE RISK REPORT
+    ======================================= -->
+
+    <div class="risk-report-section">
+
+        <div class="section-header">
+            <h2>05. Area-wise Dengue Risk Report</h2>
+
+            <p>
+                Detailed dengue patient statistics
+                and area-based risk classification.
+            </p>
+        </div>
+
+        <div class="risk-table-container">
+
+            <table class="risk-table">
+
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        <th>Total Patients</th>
+                        <th>Positive Patients</th>
+                        <th>Negative Patients</th>
+                        <th>Positive Rate (%)</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in area_risk_data %}
+
+                    <tr>
+
+                        <td>{{ item.area }}</td>
+
+                        <td>{{ item.total_patients }}</td>
+
+                        <td>{{ item.positive_patients }}</td>
+
+                        <td>{{ item.negative_patients }}</td>
+
+                        <td>{{ item.positive_rate }}%</td>
+
+                        <td>
+
+                            {% if item.risk_level == 'High Risk' %}
+
+                                <span class="risk-high">
+                                    High Risk
+                                </span>
+
+                            {% elif item.risk_level == 'Medium Risk' %}
+
+                                <span class="risk-medium">
+                                    Medium Risk
+                                </span>
+
+                            {% else %}
+
+                                <span class="risk-low">
+                                    Low Risk
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            No area data available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- ==========================================
+     SECTION 6: FINAL MODEL COMPARISON
+=========================================== -->
+
+<section class="final-model-section">
+
+    <div class="section-header">
+        <h2>06. Final Model Comparison & Selection</h2>
+
+        <p>
+            Comparison of Early Risk Prediction and
+            Diagnostic Classification Models
+        </p>
+    </div>
+
+    <div class="final-model-container">
+
+        <!-- Early Risk Prediction -->
+
+        <div class="final-model-card">
+
+            <h3>Early Risk Prediction</h3>
+
+            <p>
+                <strong>Selected Model:</strong>
+                {{ model_analysis.early.best_f1_model }}
+            </p>
+
+            <p>
+                <strong>Accuracy:</strong>
+                {{ model_analysis.early.best_accuracy }}%
+            </p>
+
+            <p>
+                <strong>F1 Score:</strong>
+                {{ model_analysis.early.best_f1 }}%
+            </p>
+
+            <p>
+                <strong>ROC-AUC:</strong>
+                {{ model_analysis.early.best_roc }}%
+            </p>
+
+            <span class="model-purpose">
+                Patient Risk Assessment
+            </span>
+
+        </div>
+
+
+        <!-- Diagnostic Classification -->
+
+        <div class="final-model-card">
+
+            <h3>Diagnostic Classification</h3>
+
+            <p>
+                <strong>Selected Model:</strong>
+                {{ model_analysis.diagnostic.best_f1_model }}
+            </p>
+
+            <p>
+                <strong>Accuracy:</strong>
+                {{ model_analysis.diagnostic.best_accuracy }}%
+            </p>
+
+            <p>
+                <strong>F1 Score:</strong>
+                {{ model_analysis.diagnostic.best_f1 }}%
+            </p>
+
+            <p>
+                <strong>ROC-AUC:</strong>
+                {{ model_analysis.diagnostic.best_roc }}%
+            </p>
+
+            <span class="model-purpose">
+                Test-Based Classification
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Final Selection Strategy -->
+
+    <div class="final-model-note">
+
+        <h3>Final Selection Strategy</h3>
+
+        <p>
+            The Early Risk Prediction model is intended
+            for preliminary risk assessment using demographic
+            and residential features.
+        </p>
+
+        <p>
+            The Diagnostic Classification model uses NS1,
+            IgG and IgM test information for classification.
+        </p>
+
+        <p>
+            Final deployment decisions should consider data
+            quality, independent validation and possible
+            target leakage.
+        </p>
+
+    </div>
+
+</section>
+
+    
+<!-- ================= DJANGO DATA ================= -->
+
+<!-- Gender Data -->
+{{ gender_labels|json_script:"gender-labels" }}
+{{ gender_values|json_script:"gender-values" }}
+
+<!-- Age Data -->
+{{ age_labels|json_script:"age-labels" }}
+{{ age_values|json_script:"age-values" }}
+
+<!-- Area Data -->
+{{ area_labels|json_script:"area-labels" }}
+{{ area_values|json_script:"area-values" }}
+
+<!-- Area Type Data -->
+{{ area_type_labels|json_script:"area-type-labels" }}
+{{ area_type_values|json_script:"area-type-values" }}
+
+<!-- House Type Data -->
+{{ house_type_labels|json_script:"house-type-labels" }}
+{{ house_type_values|json_script:"house-type-values" }}
+
+<!-- Dengue Test Data -->
+{{ test_labels|json_script:"test-labels" }}
+{{ ns1_values|json_script:"ns1-values" }}
+{{ igg_values|json_script:"igg-values" }}
+{{ igm_values|json_script:"igm-values" }}
+
+
+<!-- Area-wise Risk Data -->
+
+{{ area_risk_labels|json_script:"area-risk-labels" }}
+{{ area_risk_values|json_script:"area-risk-values" }}
+{{ risk_colors|json_script:"risk-colors" }}
+
+
+<!-- Advanced Outcome-Based EDA Data -->
+
+{{ area_type_risk_labels|json_script:"area-type-risk-labels" }}
+{{ area_type_risk_values|json_script:"area-type-risk-values" }}
+
+{{ house_type_risk_labels|json_script:"house-type-risk-labels" }}
+{{ house_type_risk_values|json_script:"house-type-risk-values" }}
+
+{{ gender_risk_labels|json_script:"gender-risk-labels" }}
+{{ gender_risk_values|json_script:"gender-risk-values" }}
+
+{{ age_risk_labels|json_script:"age-risk-labels" }}
+{{ age_risk_values|json_script:"age-risk-values" }}
+
+{{ diagnostic_risk|json_script:"diagnostic-risk-data" }}
+
+
+
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+
+
+
+    <script>
+
+        // ==================================
+        // 1. DENGUE OUTCOME CHART
+        // ==================================
+
+        new Chart(document.getElementById('outcomeChart'), {
+
+            type: 'pie',
+
+            data: {
+
+                labels: [
+                    'Dengue Positive',
+                    'Dengue Negative'
+                ],
+
+                datasets: [{
+
+                    data: [
+                        {{ dengue_positive|default:0 }},
+                        {{ dengue_negative|default:0 }}
+                    ],
+
+                    backgroundColor: [
+                        '#16a34a',
+                        '#ef4444'
+                    ]
+
+                }]
+
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+
+        });
+
+
+        // ==================================
+        // 2. GENDER DISTRIBUTION CHART
+        // ==================================
+
+        const genderLabels = JSON.parse(
+            document.getElementById('gender-labels').textContent
+        );
+
+        const genderValues = JSON.parse(
+            document.getElementById('gender-values').textContent
+        );
+
+
+        new Chart(document.getElementById('genderChart'), {
+
+            type: 'bar',
+
+            data: {
+
+                labels: genderLabels,
+
+                datasets: [{
+
+                    label: 'Number of Patients',
+
+                    data: genderValues,
+
+                    backgroundColor: '#0891b2'
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // ==================================
+        // 3. AGE DISTRIBUTION CHART
+        // ==================================
+
+        const ageLabels = JSON.parse(
+            document.getElementById('age-labels').textContent
+        );
+
+        const ageValues = JSON.parse(
+            document.getElementById('age-values').textContent
+        );
+
+
+        new Chart(document.getElementById('ageChart'), {
+
+            type: 'bar',
+
+            data: {
+
+                labels: ageLabels,
+
+                datasets: [{
+
+                    label: 'Number of Patients',
+
+                    data: ageValues,
+
+                    backgroundColor: '#6366f1'
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true
+                    }
+
+                }
+
+            }
+
+        });
+
+    // Read Dataset Values
+    const areaLabels = JSON.parse(
+        document.getElementById('area-labels').textContent
+    );
+    const areaValues = JSON.parse(
+        document.getElementById('area-values').textContent
+    );
+
+    const areaTypeLabels = JSON.parse(
+        document.getElementById('area-type-labels').textContent
+    );
+    const areaTypeValues = JSON.parse(
+        document.getElementById('area-type-values').textContent
+    );
+
+    const houseTypeLabels = JSON.parse(
+        document.getElementById('house-type-labels').textContent
+    );
+    const houseTypeValues = JSON.parse(
+        document.getElementById('house-type-values').textContent
+    );
+
+    const testLabels = JSON.parse(
+        document.getElementById('test-labels').textContent
+    );
+
+    // Reusable Bar Chart Function
+    function createBarChart(elementId, labels, values, title) {
+        new Chart(document.getElementById(elementId), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: title,
+                    data: values,
+                    backgroundColor: '#0891b2'
+                }]
+            },
+            options: {
+                indexAxis: elementId === 'areaChart' ? 'y' : 'x',
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: { beginAtZero: true },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // Area Distribution
+    createBarChart(
+        'areaChart',
+        areaLabels,
+        areaValues,
+        'Number of Patients'
+    );
+
+    // Area Type Distribution
+    new Chart(document.getElementById('areaTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: areaTypeLabels,
+            datasets: [{
+                data: areaTypeValues,
+                backgroundColor: ['#0891b2', '#f59e0b']
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // House Type Distribution
+    new Chart(document.getElementById('houseTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: houseTypeLabels,
+            datasets: [{
+                data: houseTypeValues,
+                backgroundColor: ['#6366f1', '#14b8a6']
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // Test Result Chart Function
+    function createTestChart(elementId, values, title) {
+        new Chart(document.getElementById(elementId), {
+            type: 'bar',
+            data: {
+                labels: testLabels,
+                datasets: [{
+                    label: title,
+                    data: values,
+                    backgroundColor: ['#ef4444', '#16a34a']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // NS1, IgG and IgM
+    const ns1Values = JSON.parse(
+        document.getElementById('ns1-values').textContent
+    );
+    const iggValues = JSON.parse(
+        document.getElementById('igg-values').textContent
+    );
+    const igmValues = JSON.parse(
+        document.getElementById('igm-values').textContent
+    );
+
+    createTestChart('ns1Chart', ns1Values, 'NS1 Results');
+    createTestChart('iggChart', iggValues, 'IgG Results');
+    createTestChart('igmChart', igmValues, 'IgM Results');
+
+
+        // ==================================
+        // OTHER CHARTS
+        // ==================================
+
+        // Area Chart
+        // Area Type Chart
+        // House Type Chart
+        // NS1 Chart
+        // IgG Chart
+        // IgM Chart
+
+        // এগুলোর জন্য পরবর্তী ধাপে Django View
+        // থেকে প্রয়োজনীয় data পাঠিয়ে Chart তৈরি করব।
+
+    
+// ==================================
+// AREA-WISE DENGUE RISK CHART
+// ==================================
+
+const areaRiskLabels = JSON.parse(
+    document.getElementById('area-risk-labels').textContent
+);
+
+const areaRiskValues = JSON.parse(
+    document.getElementById('area-risk-values').textContent
+);
+
+const riskColors = JSON.parse(
+    document.getElementById('risk-colors').textContent
+);
+
+new Chart(document.getElementById('areaRiskChart'), {
+
+    type: 'bar',
+
+    data: {
+
+        labels: areaRiskLabels,
+
+        datasets: [{
+
+            label: 'Dengue Positive Rate (%)',
+
+            data: areaRiskValues,
+
+            backgroundColor: riskColors,
+
+            borderRadius: 6
+
+        }]
+
+    },
+
+    options: {
+
+        indexAxis: 'y',
+
+        responsive: true,
+
+        scales: {
+
+            x: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Positive Rate (%)'
+                }
+            }
+
+        }
+
+    }
+
+});
+
+
+
+// ======================================
+// ADVANCED OUTCOME-BASED EDA CHARTS
+// ======================================
+
+// 1. AreaType-wise Dengue Positive Rate
+
+const areaTypeRiskLabels = JSON.parse(
+    document.getElementById('area-type-risk-labels').textContent
+);
+
+const areaTypeRiskValues = JSON.parse(
+    document.getElementById('area-type-risk-values').textContent
+);
+
+new Chart(document.getElementById('areaTypeRiskChart'), {
+    type: 'bar',
+    data: {
+        labels: areaTypeRiskLabels,
+        datasets: [{
+            label: 'Positive Rate (%)',
+            data: areaTypeRiskValues,
+            backgroundColor: ['#36A2EB', '#FF6384']
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Positive Rate (%)'
+                }
+            }
+        }
+    }
+});
+
+
+// 2. HouseType-wise Dengue Positive Rate
+
+const houseTypeRiskLabels = JSON.parse(
+    document.getElementById('house-type-risk-labels').textContent
+);
+
+const houseTypeRiskValues = JSON.parse(
+    document.getElementById('house-type-risk-values').textContent
+);
+
+new Chart(document.getElementById('houseTypeRiskChart'), {
+    type: 'bar',
+    data: {
+        labels: houseTypeRiskLabels,
+        datasets: [{
+            label: 'Positive Rate (%)',
+            data: houseTypeRiskValues,
+            backgroundColor: '#9966FF'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+
+// 3. Gender-wise Dengue Positive Rate
+
+const genderRiskLabels = JSON.parse(
+    document.getElementById('gender-risk-labels').textContent
+);
+
+const genderRiskValues = JSON.parse(
+    document.getElementById('gender-risk-values').textContent
+);
+
+new Chart(document.getElementById('genderRiskChart'), {
+    type: 'bar',
+    data: {
+        labels: genderRiskLabels,
+        datasets: [{
+            label: 'Positive Rate (%)',
+            data: genderRiskValues,
+            backgroundColor: ['#36A2EB', '#FF6384']
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+
+// 4. Age Group-wise Dengue Positive Rate
+
+const ageRiskLabels = JSON.parse(
+    document.getElementById('age-risk-labels').textContent
+);
+
+const ageRiskValues = JSON.parse(
+    document.getElementById('age-risk-values').textContent
+);
+
+new Chart(document.getElementById('ageRiskChart'), {
+    type: 'bar',
+    data: {
+        labels: ageRiskLabels,
+        datasets: [{
+            label: 'Positive Rate (%)',
+            data: ageRiskValues,
+            backgroundColor: '#FF9F40'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+
+// 5. Diagnostic Test vs Dengue Outcome
+
+const diagnosticRisk = JSON.parse(
+    document.getElementById('diagnostic-risk-data').textContent
+);
+
+const diagnosticLabels = ['NS1', 'IgG', 'IgM'];
+
+new Chart(document.getElementById('diagnosticRiskChart'), {
+    type: 'bar',
+    data: {
+        labels: diagnosticLabels,
+        datasets: [
+            {
+                label: 'Test Negative (0)',
+                data: diagnosticLabels.map(
+                    test => diagnosticRisk[test][0]
+                ),
+                backgroundColor: '#36A2EB'
+            },
+            {
+                label: 'Test Positive (1)',
+                data: diagnosticLabels.map(
+                    test => diagnosticRisk[test][1]
+                ),
+                backgroundColor: '#FF6384'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Dengue Positive Rate (%)'
+                }
+            }
+        }
+    }
+});
+
+
+// ==========================================
+// 6. EARLY RISK MODEL PERFORMANCE CHART
+// ==========================================
+
+const earlyModelLabels = {{ early_model_labels|safe }};
+const earlyAccuracy = {{ early_accuracy_values|safe }};
+const earlyF1 = {{ early_f1_values|safe }};
+const earlyROC = {{ early_roc_values|safe }};
+
+new Chart(document.getElementById('earlyModelChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: earlyModelLabels,
+
+        datasets: [
+            {
+                label: 'Accuracy (%)',
+                data: earlyAccuracy,
+                backgroundColor: '#0891b2'
+            },
+            {
+                label: 'F1 Score (%)',
+                data: earlyF1,
+                backgroundColor: '#16a34a'
+            },
+            {
+                label: 'ROC-AUC (%)',
+                data: earlyROC,
+                backgroundColor: '#f59e0b'
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Performance (%)'
+                }
+            }
+        }
+    }
+});
+
+
+// ==========================================
+// 7. DIAGNOSTIC MODEL PERFORMANCE CHART
+// ==========================================
+
+const diagnosticModelLabels = {{ diagnostic_model_labels|safe }};
+const diagnosticAccuracy = {{ diagnostic_accuracy_values|safe }};
+const diagnosticF1 = {{ diagnostic_f1_values|safe }};
+const diagnosticROC = {{ diagnostic_roc_values|safe }};
+
+new Chart(document.getElementById('diagnosticModelChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: diagnosticModelLabels,
+
+        datasets: [
+            {
+                label: 'Accuracy (%)',
+                data: diagnosticAccuracy,
+                backgroundColor: '#6366f1'
+            },
+            {
+                label: 'F1 Score (%)',
+                data: diagnosticF1,
+                backgroundColor: '#14b8a6'
+            },
+            {
+                label: 'ROC-AUC (%)',
+                data: diagnosticROC,
+                backgroundColor: '#f97316'
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Performance (%)'
+                }
+            }
+        }
+    }
+});
+
+    
+    </script>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <p>
+            DengueGuard | Dengue Prediction System
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>
