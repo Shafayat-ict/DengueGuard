@@ -1,0 +1,689 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction History | DengueGuard</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #173b65;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            color: white;
+            background: #1769aa;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #105487;
+        }
+
+        /* SUMMARY CARD */
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-card h3 {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: #1769aa;
+            font-size: 30px;
+        }
+
+        /* SEARCH AND FILTER */
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-box input,
+        .search-box select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+            color: #263445;
+            outline: none;
+        }
+
+        .search-box input:focus,
+        .search-box select:focus {
+            border-color: #1769aa;
+        }
+
+        .search-box button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #1769aa;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #105487;
+        }
+
+        /* EXPORT BUTTONS */
+
+        .export-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .csv-btn {
+            background: #198754;
+        }
+
+        .csv-btn:hover {
+            background: #146c43;
+        }
+
+        .excel-btn {
+            background: #217346;
+        }
+
+        .excel-btn:hover {
+            background: #185c37;
+        }
+
+        .pdf-btn {
+            background: #c0392b;
+        }
+
+        .pdf-btn:hover {
+            background: #922b21;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-container h2 {
+            margin-bottom: 20px;
+            color: #173b65;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f5fa;
+            color: #344b63;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        /* PATIENT ID LINK */
+
+        .patient-link {
+            color: #1769aa;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .patient-link:hover {
+            color: #105487;
+            text-decoration: underline;
+        }
+
+        /* PREDICTION STATUS */
+
+        .positive {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #16834a;
+            font-weight: bold;
+        }
+
+        /* PROBABILITY */
+
+        .probability {
+            font-weight: bold;
+            color: #1769aa;
+            white-space: nowrap;
+        }
+
+        /* EMPTY MESSAGE */
+
+        .empty-message {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+        }
+
+        /* PAGINATION */
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 25px;
+            padding: 18px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .page-btn,
+        .page-number {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 40px;
+            min-height: 40px;
+            padding: 9px 14px;
+            border: 1px solid #dce4ed;
+            border-radius: 7px;
+            text-decoration: none;
+            color: #1769aa;
+            background: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .page-btn:hover,
+        .page-number:hover {
+            background: #1769aa;
+            color: #ffffff;
+            border-color: #1769aa;
+        }
+
+        .page-number.active {
+            background: #1769aa;
+            color: #ffffff;
+            border-color: #1769aa;
+            cursor: default;
+        }
+
+        .page-btn.disabled {
+            color: #aab4c0;
+            background: #f1f4f8;
+            border-color: #e5e9ef;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            text-align: center;
+            margin-top: 12px;
+            margin-bottom: 20px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #8793a1;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .summary-card h2 {
+                font-size: 25px;
+            }
+
+            .search-box {
+                padding: 15px;
+            }
+
+            .search-box input,
+            .search-box select {
+                min-width: 100%;
+            }
+
+            .search-box button {
+                width: 100%;
+            }
+
+            .export-container {
+                justify-content: stretch;
+            }
+
+            .export-btn {
+                flex: 1;
+            }
+
+            .pagination-container {
+                gap: 6px;
+                padding: 12px;
+            }
+
+            .page-btn,
+            .page-number {
+                min-width: 35px;
+                min-height: 35px;
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="header">
+
+        <div>
+            <h1>Prediction History</h1>
+
+            <p>
+                DengueGuard Machine Learning Prediction Records
+            </p>
+        </div>
+
+        <a href="{% url 'prediction_home' %}" class="btn">
+            + New Prediction
+        </a>
+
+    </div>
+
+    <!-- TOTAL RECORDS -->
+
+    <div class="summary-card">
+
+        <h3>Total Prediction Records</h3>
+
+        <h2>{{ total_records }}</h2>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <form method="GET" class="search-box">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search by Patient ID..."
+            value="{{ search_query }}"
+        >
+
+        <select name="result">
+
+            <option value=""
+                {% if not result_filter %}selected{% endif %}>
+                All Results
+            </option>
+
+            <option value="positive"
+                {% if result_filter == 'positive' %}selected{% endif %}>
+                Positive
+            </option>
+
+            <option value="negative"
+                {% if result_filter == 'negative' %}selected{% endif %}>
+                Negative
+            </option>
+
+        </select>
+
+        <input
+            type="date"
+            name="date"
+            value="{{ date_filter }}"
+        >
+
+        <button type="submit">
+            Apply Filter
+        </button>
+
+        {% if search_query or result_filter or date_filter %}
+
+            <a href="{% url 'prediction_history' %}" class="btn">
+                Clear
+            </a>
+
+        {% endif %}
+
+    </form>
+
+    <!-- EXPORT REPORT BUTTONS -->
+
+    <div class="export-container">
+
+        <!-- CSV EXPORT -->
+
+        <a
+            href="{% url 'export_prediction_csv' %}?search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+            class="export-btn csv-btn"
+        >
+            📄 Export CSV
+        </a>
+
+        <!-- EXCEL EXPORT -->
+
+        <a
+            href="{% url 'export_prediction_excel' %}?search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+            class="export-btn excel-btn"
+        >
+            📊 Export Excel
+        </a>
+
+        <!-- PDF EXPORT -->
+
+        <a
+            href="{% url 'export_prediction_pdf' %}?search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+            class="export-btn pdf-btn"
+        >
+            📕 Export PDF
+        </a>
+
+    </div>
+
+    <!-- PREDICTION HISTORY TABLE -->
+
+    <div class="table-container">
+
+        <h2>Patient Prediction Records</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Area</th>
+                    <th>Early Risk Result</th>
+                    <th>Early Risk Probability</th>
+                    <th>Diagnostic Result</th>
+                    <th>Diagnostic Probability</th>
+                    <th>Date & Time</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+
+                    <td>
+                        <a
+                            href="{% url 'prediction_history_detail' record.pk %}"
+                            class="patient-link"
+                        >
+                            {{ record.patient_id }}
+                        </a>
+                    </td>
+
+                    <td>{{ record.age }}</td>
+
+                    <td>{{ record.gender }}</td>
+
+                    <td>{{ record.area }}</td>
+
+                    <td>
+                        {% if record.early_prediction == 1 %}
+                            <span class="positive">Positive</span>
+                        {% else %}
+                            <span class="negative">Negative</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="probability">
+                        {{ record.early_probability|floatformat:2 }}%
+                    </td>
+
+                    <td>
+                        {% if record.diagnostic_prediction == 1 %}
+                            <span class="positive">Positive</span>
+                        {% else %}
+                            <span class="negative">Negative</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="probability">
+                        {{ record.diagnostic_probability|floatformat:2 }}%
+                    </td>
+
+                    <td>
+                        {{ record.created_at|date:"d M Y, h:i A" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="9" class="empty-message">
+                        No prediction records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="pagination-container">
+
+        {% if page_obj.has_previous %}
+
+            <a
+                href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+                class="page-btn"
+            >
+                Previous
+            </a>
+
+        {% else %}
+
+            <span class="page-btn disabled">
+                Previous
+            </span>
+
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+
+            {% if page_obj.number == num %}
+
+                <span class="page-number active">
+                    {{ num }}
+                </span>
+
+            {% else %}
+
+                <a
+                    href="?page={{ num }}&search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+                    class="page-number"
+                >
+                    {{ num }}
+                </a>
+
+            {% endif %}
+
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+
+            <a
+                href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&result={{ result_filter|urlencode }}&date={{ date_filter|urlencode }}"
+                class="page-btn"
+            >
+                Next
+            </a>
+
+        {% else %}
+
+            <span class="page-btn disabled">
+                Next
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <p class="pagination-info">
+
+        Showing {{ page_obj.start_index }}
+        –
+        {{ page_obj.end_index }}
+
+        of {{ page_obj.paginator.count }} records
+
+    </p>
+
+    {% endif %}
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        DengueGuard |
+        Machine Learning-Based Dengue Prediction System
+
+    </div>
+
+</div>
+
+</body>
+</html>

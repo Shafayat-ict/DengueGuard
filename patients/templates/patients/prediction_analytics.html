@@ -1,0 +1,696 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction Analytics | DengueGuard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1450px;
+            margin: 30px auto;
+        }
+
+        /* Header */
+
+        .header {
+            background: linear-gradient(135deg, #173b67, #176b87);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #e0edf5;
+            font-size: 14px;
+        }
+
+        /* Navigation */
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .history-btn {
+            background: #176b87;
+            color: white;
+        }
+
+        .prediction-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .home-btn {
+            background: #34495e;
+            color: white;
+        }
+
+        .nav-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        /* Section Title */
+
+        .section-title {
+            font-size: 21px;
+            margin: 28px 0 18px;
+            color: #173b67;
+        }
+
+        /* Statistics Cards */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+            border-left: 5px solid #176b87;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #66788a;
+            margin-bottom: 13px;
+            font-weight: 600;
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+            color: #173b67;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: #82909c;
+            margin-top: 8px;
+        }
+
+        .positive-card {
+            border-left-color: #dc3545;
+        }
+
+        .negative-card {
+            border-left-color: #198754;
+        }
+
+        .average-card {
+            border-left-color: #e0a800;
+        }
+
+        /* Charts */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+        }
+
+        .chart-card h3 {
+            font-size: 17px;
+            color: #173b67;
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            max-width: 100%;
+        }
+
+        /* Recent Activity */
+
+        .table-container {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #e8edf2;
+            font-size: 13px;
+        }
+
+        th {
+            background: #173b67;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f8fc;
+        }
+
+        .patient-link {
+            color: #176b87;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .patient-link:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .positive {
+            background: #fde2e4;
+            color: #c0392b;
+        }
+
+        .negative {
+            background: #d9f2e3;
+            color: #167344;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+            color: #82909c;
+        }
+
+        /* Footer */
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #7c8b99;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 900px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 550px) {
+
+            .container {
+                width: 92%;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card h2 {
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <h1>📊 Prediction Analytics Dashboard</h1>
+
+        <p>
+            DengueGuard - Machine Learning-Based Dengue Prediction System
+        </p>
+
+    </div>
+
+
+    <!-- Navigation -->
+
+    <div class="navigation">
+
+        <a href="{% url 'prediction_history' %}"
+           class="nav-btn history-btn">
+            Prediction History
+        </a>
+
+        <a href="{% url 'prediction_home' %}"
+           class="nav-btn prediction-btn">
+            New Prediction
+        </a>
+
+        <a href="{% url 'home' %}"
+           class="nav-btn home-btn">
+            Home
+        </a>
+
+    </div>
+
+
+    <!-- Overview -->
+
+    <h2 class="section-title">Prediction Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <h3>Total Predictions</h3>
+
+            <h2>{{ total_predictions }}</h2>
+
+            <p>All saved prediction records</p>
+
+        </div>
+
+
+        <div class="stat-card positive-card">
+
+            <h3>Early Risk - Positive</h3>
+
+            <h2>{{ early_positive }}</h2>
+
+            <p>Model predicted positive</p>
+
+        </div>
+
+
+        <div class="stat-card negative-card">
+
+            <h3>Early Risk - Negative</h3>
+
+            <h2>{{ early_negative }}</h2>
+
+            <p>Model predicted negative</p>
+
+        </div>
+
+
+        <div class="stat-card positive-card">
+
+            <h3>Diagnostic - Positive</h3>
+
+            <h2>{{ diagnostic_positive }}</h2>
+
+            <p>Model predicted positive</p>
+
+        </div>
+
+
+        <div class="stat-card negative-card">
+
+            <h3>Diagnostic - Negative</h3>
+
+            <h2>{{ diagnostic_negative }}</h2>
+
+            <p>Model predicted negative</p>
+
+        </div>
+
+
+        <div class="stat-card average-card">
+
+            <h3>Average Early Risk Probability</h3>
+
+            <h2>{{ early_average }}%</h2>
+
+            <p>Average model-estimated score</p>
+
+        </div>
+
+
+        <div class="stat-card average-card">
+
+            <h3>Average Diagnostic Probability</h3>
+
+            <h2>{{ diagnostic_average }}%</h2>
+
+            <p>Average model-estimated score</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Charts -->
+
+    <h2 class="section-title">Model Prediction Analysis</h2>
+
+    <div class="charts-grid">
+
+        <div class="chart-card">
+
+            <h3>Early Risk Model Results</h3>
+
+            <div class="chart-wrapper">
+
+                <canvas id="earlyRiskChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <h3>Diagnostic Model Results</h3>
+
+            <div class="chart-wrapper">
+
+                <canvas id="diagnosticChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Activity -->
+
+    <h2 class="section-title">Recent Prediction Activity</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Age</th>
+                    <th>Area</th>
+                    <th>Early Risk</th>
+                    <th>Early Probability</th>
+                    <th>Diagnostic</th>
+                    <th>Diagnostic Probability</th>
+                    <th>Date</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for record in recent_records %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'prediction_history_detail' record.pk %}"
+                           class="patient-link">
+                            {{ record.patient_id }}
+                        </a>
+                    </td>
+
+                    <td>{{ record.age }}</td>
+
+                    <td>{{ record.area }}</td>
+
+                    <td>
+
+                        {% if record.early_prediction == 1 %}
+
+                            <span class="badge positive">
+                                Positive
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge negative">
+                                Negative
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ record.early_probability }}%</td>
+
+                    <td>
+
+                        {% if record.diagnostic_prediction == 1 %}
+
+                            <span class="badge positive">
+                                Positive
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge negative">
+                                Negative
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ record.diagnostic_probability }}%</td>
+
+                    <td>{{ record.created_at|date:"d M Y, h:i A" }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="8" class="empty-message">
+                        No prediction records available.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Footer -->
+
+    <div class="footer">
+
+        <p>
+            © 2026 DengueGuard | Prediction Analytics System
+        </p>
+
+        <p style="margin-top: 8px;">
+            Experimental machine learning outputs are not a medical diagnosis.
+            Clinical decisions must be made by qualified healthcare professionals.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- Chart.js Scripts -->
+
+<script>
+
+    // Early Risk Model Chart
+
+    const earlyPositive = Number("{{ early_positive|default:0 }}");
+    const earlyNegative = Number("{{ early_negative|default:0 }}");
+
+    const earlyCanvas = document.getElementById('earlyRiskChart');
+
+    new Chart(earlyCanvas, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: ['Positive', 'Negative'],
+
+            datasets: [{
+
+                data: [earlyPositive, earlyNegative],
+
+                backgroundColor: [
+                    '#dc3545',
+                    '#198754'
+                ],
+
+                borderWidth: 2,
+                borderColor: '#ffffff'
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: '65%',
+
+            plugins: {
+
+                legend: {
+                    position: 'bottom'
+                },
+
+                tooltip: {
+                    enabled: true
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // Diagnostic Model Chart
+
+    const diagnosticPositive = Number("{{ diagnostic_positive|default:0 }}");
+    const diagnosticNegative = Number("{{ diagnostic_negative|default:0 }}");
+
+    const diagnosticCanvas = document.getElementById('diagnosticChart');
+
+    new Chart(diagnosticCanvas, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: ['Positive', 'Negative'],
+
+            datasets: [{
+
+                data: [
+                    diagnosticPositive,
+                    diagnosticNegative
+                ],
+
+                backgroundColor: [
+                    '#e67e22',
+                    '#2980b9'
+                ],
+
+                borderWidth: 2,
+                borderColor: '#ffffff'
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: '65%',
+
+            plugins: {
+
+                legend: {
+                    position: 'bottom'
+                },
+
+                tooltip: {
+                    enabled: true
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

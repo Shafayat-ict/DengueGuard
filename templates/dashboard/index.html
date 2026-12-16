@@ -21,6 +21,9 @@
 
     <!-- ================= NAVBAR ================= -->
     
+
+<!-- ================= NAVBAR ================= -->
+
 <nav class="navbar">
 
     <div class="logo">
@@ -29,9 +32,21 @@
 
     <div class="nav-links">
 
-        <a href="/">Home</a>
-        <a href="/dashboard/">Dashboard</a>
-        <a href="/admin/">Admin</a>
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'dashboard_home' %}">Dashboard</a>
+
+        <a href="{% url 'prediction_home' %}">Prediction</a>
+
+        <a href="{% url 'patient_list' %}">Patient Management</a>
+
+        <a href="{% url 'prediction_history' %}">Prediction History</a>
+
+        <a href="{% url 'prediction_analytics' %}">Prediction Analytics</a>
+
+        {% if user.is_staff %}
+            <a href="/admin/">Admin</a>
+        {% endif %}
 
         {% if user.is_authenticated %}
 
@@ -298,6 +313,47 @@
 
     </div>
 
+<!-- ==========================================
+     SECTION 5: WEATHER ANALYSIS
+=========================================== -->
+
+<section class="chart-section">
+
+    <h2 class="chart-section-title">
+        05. Weather & Environmental Analysis
+    </h2>
+
+    <p class="dashboard-description">
+        Synthetic weather data visualization for
+        temperature, humidity and rainfall analysis.
+    </p>
+
+    <div class="charts-container">
+
+        <div class="chart-card">
+            <h3>Monthly Average Temperature</h3>
+            <canvas id="weatherTemperatureChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Monthly Average Humidity</h3>
+            <canvas id="weatherHumidityChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Monthly Rainfall</h3>
+            <canvas id="weatherRainfallChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Monthly Dataset Records</h3>
+            <canvas id="weatherRecordsChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
 
     <!-- ======================================
          SECTION 5: AREA-WISE RISK REPORT
@@ -559,12 +615,31 @@
 {{ diagnostic_risk|json_script:"diagnostic-risk-data" }}
 
 
+<!-- Synthetic Weather Data -->
+
+{{ weather_month_labels|json_script:"weather-month-labels" }}
+
+{{ weather_temperature_values|json_script:"weather-temperature-values" }}
+
+{{ weather_humidity_values|json_script:"weather-humidity-values" }}
+
+{{ weather_rainfall_values|json_script:"weather-rainfall-values" }}
+
+{{ weather_monthly_records|json_script:"weather-monthly-records" }}
+
+{{ early_model_labels|json_script:"early-model-labels" }}
+{{ early_accuracy_values|json_script:"early-accuracy-values" }}
+{{ early_f1_values|json_script:"early-f1-values" }}
+{{ early_roc_values|json_script:"early-roc-values" }}
+
+{{ diagnostic_model_labels|json_script:"diagnostic-model-labels" }}
+{{ diagnostic_accuracy_values|json_script:"diagnostic-accuracy-values" }}
+{{ diagnostic_f1_values|json_script:"diagnostic-f1-values" }}
+{{ diagnostic_roc_values|json_script:"diagnostic-roc-values" }}
 
 
 
     <!-- ================= JAVASCRIPT ================= -->
-
-
 
 
     <script>
@@ -1087,56 +1162,92 @@ new Chart(document.getElementById('diagnosticRiskChart'), {
 });
 
 
+
 // ==========================================
 // 6. EARLY RISK MODEL PERFORMANCE CHART
 // ==========================================
 
-const earlyModelLabels = {{ early_model_labels|safe }};
-const earlyAccuracy = {{ early_accuracy_values|safe }};
-const earlyF1 = {{ early_f1_values|safe }};
-const earlyROC = {{ early_roc_values|safe }};
+// Read Early Risk Model Data
+
+const earlyModelLabels = JSON.parse(
+    document.getElementById('early-model-labels').textContent
+);
+
+const earlyAccuracy = JSON.parse(
+    document.getElementById('early-accuracy-values').textContent
+);
+
+const earlyF1 = JSON.parse(
+    document.getElementById('early-f1-values').textContent
+);
+
+const earlyROC = JSON.parse(
+    document.getElementById('early-roc-values').textContent
+);
+
+
+// Create Early Risk Model Chart
 
 new Chart(document.getElementById('earlyModelChart'), {
 
     type: 'bar',
 
     data: {
+
         labels: earlyModelLabels,
 
         datasets: [
+
             {
                 label: 'Accuracy (%)',
                 data: earlyAccuracy,
                 backgroundColor: '#0891b2'
             },
+
             {
                 label: 'F1 Score (%)',
                 data: earlyF1,
                 backgroundColor: '#16a34a'
             },
+
             {
                 label: 'ROC-AUC (%)',
                 data: earlyROC,
                 backgroundColor: '#f59e0b'
             }
+
         ]
+
     },
 
     options: {
+
         responsive: true,
+
         maintainAspectRatio: true,
 
         scales: {
+
             y: {
+
                 beginAtZero: true,
+
                 max: 100,
+
                 title: {
+
                     display: true,
+
                     text: 'Performance (%)'
+
                 }
+
             }
+
         }
+
     }
+
 });
 
 
@@ -1144,54 +1255,225 @@ new Chart(document.getElementById('earlyModelChart'), {
 // 7. DIAGNOSTIC MODEL PERFORMANCE CHART
 // ==========================================
 
-const diagnosticModelLabels = {{ diagnostic_model_labels|safe }};
-const diagnosticAccuracy = {{ diagnostic_accuracy_values|safe }};
-const diagnosticF1 = {{ diagnostic_f1_values|safe }};
-const diagnosticROC = {{ diagnostic_roc_values|safe }};
+// Read Diagnostic Model Data
+
+const diagnosticModelLabels = JSON.parse(
+    document.getElementById('diagnostic-model-labels').textContent
+);
+
+const diagnosticAccuracy = JSON.parse(
+    document.getElementById('diagnostic-accuracy-values').textContent
+);
+
+const diagnosticF1 = JSON.parse(
+    document.getElementById('diagnostic-f1-values').textContent
+);
+
+const diagnosticROC = JSON.parse(
+    document.getElementById('diagnostic-roc-values').textContent
+);
+
+
+// Create Diagnostic Model Chart
 
 new Chart(document.getElementById('diagnosticModelChart'), {
 
     type: 'bar',
 
     data: {
+
         labels: diagnosticModelLabels,
 
         datasets: [
+
             {
                 label: 'Accuracy (%)',
                 data: diagnosticAccuracy,
                 backgroundColor: '#6366f1'
             },
+
             {
                 label: 'F1 Score (%)',
                 data: diagnosticF1,
                 backgroundColor: '#14b8a6'
             },
+
             {
                 label: 'ROC-AUC (%)',
                 data: diagnosticROC,
                 backgroundColor: '#f97316'
             }
+
         ]
+
     },
 
     options: {
+
         responsive: true,
+
         maintainAspectRatio: true,
 
         scales: {
+
             y: {
+
                 beginAtZero: true,
+
                 max: 100,
+
+                title: {
+
+                    display: true,
+
+                    text: 'Performance (%)'
+
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+// ==========================================
+// 8. SYNTHETIC WEATHER ANALYSIS
+// ==========================================
+
+const weatherMonthLabels = JSON.parse(
+    document.getElementById('weather-month-labels').textContent
+);
+
+const weatherTemperature = JSON.parse(
+    document.getElementById('weather-temperature-values').textContent
+);
+
+const weatherHumidity = JSON.parse(
+    document.getElementById('weather-humidity-values').textContent
+);
+
+const weatherRainfall = JSON.parse(
+    document.getElementById('weather-rainfall-values').textContent
+);
+
+const weatherRecords = JSON.parse(
+    document.getElementById('weather-monthly-records').textContent
+);
+
+
+// Temperature Chart
+new Chart(document.getElementById('weatherTemperatureChart'), {
+    type: 'line',
+    data: {
+        labels: weatherMonthLabels,
+        datasets: [{
+            label: 'Average Temperature (°C)',
+            data: weatherTemperature,
+            borderColor: '#f97316',
+            backgroundColor: 'rgba(249, 115, 22, 0.15)',
+            fill: true,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: false,
                 title: {
                     display: true,
-                    text: 'Performance (%)'
+                    text: 'Temperature (°C)'
                 }
             }
         }
     }
 });
 
+
+// Humidity Chart
+new Chart(document.getElementById('weatherHumidityChart'), {
+    type: 'line',
+    data: {
+        labels: weatherMonthLabels,
+        datasets: [{
+            label: 'Average Humidity (%)',
+            data: weatherHumidity,
+            borderColor: '#0ea5e9',
+            backgroundColor: 'rgba(14, 165, 233, 0.15)',
+            fill: true,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                    display: true,
+                    text: 'Humidity (%)'
+                }
+            }
+        }
+    }
+});
+
+
+// Rainfall Chart
+new Chart(document.getElementById('weatherRainfallChart'), {
+    type: 'bar',
+    data: {
+        labels: weatherMonthLabels,
+        datasets: [{
+            label: 'Average Rainfall (mm)',
+            data: weatherRainfall,
+            backgroundColor: '#38bdf8',
+            borderRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Rainfall (mm)'
+                }
+            }
+        }
+    }
+});
+
+
+// Synthetic Dataset Records Chart
+new Chart(document.getElementById('weatherRecordsChart'), {
+    type: 'bar',
+    data: {
+        labels: weatherMonthLabels,
+        datasets: [{
+            label: 'Dataset Records',
+            data: weatherRecords,
+            backgroundColor: '#14b8a6',
+            borderRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Number of Records'
+                }
+            }
+        }
+    }
+});
     
     </script>
 

@@ -1,4 +1,6 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -10,88 +12,342 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            background: #123b5d;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 17px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #80d8ff;
+        }
+
+        .username {
+            color: #dcecf7;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        /* Main Content */
+
+        .main-container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 0 18px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h2 {
+            color: #123b5d;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .page-description {
+            color: #6c757d;
+            margin-top: 7px;
+        }
+
+        .add-btn {
+            background: #087f8c;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .add-btn:hover {
+            background: #066873;
+            color: white;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .table thead th {
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .total-count {
+            margin-top: 18px;
+            color: #52606d;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 768px) {
+
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .content-card {
+                padding: 15px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
+<!-- ================= NAVBAR ================= -->
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<nav class="navbar">
 
-        <h3>Patient Management</h3>
+    <a href="{% url 'home' %}" class="logo">
+        DengueGuard
+    </a>
 
-        <a href="{% url 'patient_create' %}"
-           class="btn btn-primary">
+    <div class="nav-links">
+
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'dashboard_home' %}">Dashboard</a>
+
+        <a href="{% url 'prediction_home' %}">Prediction</a>
+
+        <a href="{% url 'patient_list' %}">Patient Management</a>
+
+        <a href="{% url 'prediction_history' %}">Prediction History</a>
+
+        <a href="{% url 'prediction_analytics' %}">Prediction Analytics</a>
+
+        {% if user.is_staff %}
+            <a href="/admin/">Admin</a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+
+            <span class="username">
+                {{ user.username }}
+            </span>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  style="display:inline;">
+
+                {% csrf_token %}
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<div class="main-container">
+
+    <div class="page-header">
+
+        <div>
+            <h2>Patient Management</h2>
+
+            <p class="page-description">
+                Manage, search and review registered patient information.
+            </p>
+        </div>
+
+        <a href="{% url 'patient_create' %}" class="add-btn">
             + Add New Patient
         </a>
 
     </div>
 
+
+    <!-- Messages -->
+
     {% if messages %}
+
         {% for message in messages %}
-            <div class="alert alert-success">
+
+            <div class="alert alert-success alert-dismissible fade show">
                 {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
             </div>
+
         {% endfor %}
+
     {% endif %}
 
-    <div class="card shadow-sm">
 
-        <div class="card-body">
+    <!-- Patient Table -->
 
-            <form method="GET" class="mb-4">
+    <div class="content-card">
 
-                <div class="input-group">
+        
 
-                    <input type="text"
-                           name="q"
-                           class="form-control"
-                           placeholder="Search by patient name or area"
-                           value="{{ query }}">
+<form method="GET" class="mb-4">
 
-                    <button class="btn btn-info text-white">
-                        Search
-                    </button>
+    <div class="d-flex align-items-center justify-content-end gap-2"
+         style="max-width: 100%;">
 
-                    <a href="{% url 'patient_list' %}"
-                       class="btn btn-secondary">
-                        Reset
-                    </a>
+        <div style="width: 200px;">
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   style="height: 42px;"
+                   placeholder="Search by patient name or area"
+                   value="{{ query }}">
+        </div>
 
-                </div>
+        <button type="submit"
+                class="btn btn-info text-white"
+                style="height: 42px; min-width: 90px;">
+            Search
+        </button>
 
-            </form>
+        <a href="{% url 'patient_list' %}"
+           class="btn btn-secondary"
+           style="height: 42px; display:flex; align-items:center;">
+            Reset
+        </a>
 
-            <div class="table-responsive">
+    </div>
 
-                <table class="table table-bordered table-hover">
+</form>
 
-                    <thead class="table-dark">
 
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Age</th>
-                            <th>Gender</th>
-                            <th>Area</th>
-                            <th>Action</th>
-                        </tr>
 
-                    </thead>
 
-                    <tbody>
+        <div class="table-responsive">
 
-                        {% for patient in patients %}
+            <table class="table table-bordered table-hover align-middle">
 
-                        <tr>
+                <thead class="table-dark">
 
-                            <td>{{ patient.id }}</td>
-                            <td>{{ patient.name }}</td>
-                            <td>{{ patient.age }}</td>
-                            <td>{{ patient.gender }}</td>
-                            <td>{{ patient.area }}</td>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Area</th>
+                        <th>Action</th>
+                    </tr>
 
-                            <td>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                    <tr>
+
+                        <td>{{ patient.id }}</td>
+
+                        <td>{{ patient.name }}</td>
+
+                        <td>{{ patient.age }}</td>
+
+                        <td>{{ patient.gender }}</td>
+
+                        <td>{{ patient.area }}</td>
+
+                        <td>
+
+                            <div class="action-buttons">
 
                                 <a href="{% url 'patient_detail' patient.pk %}"
                                    class="btn btn-sm btn-info text-white">
@@ -108,35 +364,44 @@
                                     Delete
                                 </a>
 
-                            </td>
+                            </div>
 
-                        </tr>
+                        </td>
 
-                        {% empty %}
+                    </tr>
 
-                        <tr>
-                            <td colspan="6" class="text-center">
-                                No patient records found.
-                            </td>
-                        </tr>
+                    {% empty %}
 
-                        {% endfor %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No patient records found.
+                        </td>
+                    </tr>
 
-                    </tbody>
+                    {% endfor %}
 
-                </table>
+                </tbody>
 
-            </div>
-
-            <p class="text-muted">
-                Total Patients: {{ patients|length }}
-            </p>
+            </table>
 
         </div>
+
+        <p class="total-count">
+            Total Patients: {{ patients|length }}
+        </p>
 
     </div>
 
 </div>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+    &copy; 2026 DengueGuard | Machine Learning-Based Dengue Prediction System
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

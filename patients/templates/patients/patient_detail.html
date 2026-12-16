@@ -1,4 +1,6 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,160 +14,443 @@
           rel="stylesheet">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background: #f4f7fb;
             font-family: Arial, sans-serif;
+            margin: 0;
         }
 
+        /* Navbar */
+
+        .navbar {
+            background: #123b5d;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #80d8ff;
+        }
+
+        .username {
+            color: #dcecf7;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+
         .detail-container {
-            max-width: 900px;
+            max-width: 1050px;
             margin: 40px auto;
+            padding: 0 18px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            color: #123b5d;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .page-heading p {
+            color: #6c757d;
+            margin: 7px 0 0;
         }
 
         .detail-card {
             border: none;
             border-radius: 14px;
             overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .detail-card .card-header {
+            background: #087f8c;
+            color: white;
+            padding: 16px 22px;
+            font-weight: 600;
         }
 
         .section-title {
             color: #087f8c;
             font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .table th {
+            width: 38%;
+            background: #f1f6fa;
+            color: #34495e;
+        }
+
+        .table td,
+        .table th {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .detail-container {
+                margin-top: 25px;
+            }
+
+            .table th {
+                width: 42%;
+            }
         }
     </style>
+
 </head>
 
 <body>
 
-<div class="container detail-container">
+<!-- ================= NAVBAR ================= -->
 
-    <div class="card detail-card shadow-sm">
+<nav class="navbar">
 
-        <div class="card-header bg-info text-white p-3">
-            <h4 class="mb-0">Patient Information</h4>
+    <a href="{% url 'home' %}" class="logo">
+        DengueGuard
+    </a>
+
+    <div class="nav-links">
+
+        <a href="{% url 'home' %}">Home</a>
+
+        <a href="{% url 'dashboard_home' %}">Dashboard</a>
+
+        <a href="{% url 'prediction_home' %}">Prediction</a>
+
+        <a href="{% url 'patient_list' %}">Patient Management</a>
+
+        <a href="{% url 'prediction_history' %}">Prediction History</a>
+
+        <a href="{% url 'prediction_analytics' %}">Prediction Analytics</a>
+
+        {% if user.is_staff %}
+            <a href="/admin/">Admin</a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+
+            <span class="username">
+                {{ user.username }}
+            </span>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  style="display:inline;">
+
+                {% csrf_token %}
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+
+<!-- ================= PATIENT DETAILS ================= -->
+
+<div class="detail-container">
+
+    <div class="page-heading">
+
+        <div>
+            <h2>Patient Details</h2>
+
+            <p>
+                Complete patient information and laboratory results.
+            </p>
+        </div>
+
+        <a href="{% url 'patient_list' %}"
+           class="btn btn-secondary">
+            ← Back to Patient List
+        </a>
+
+    </div>
+
+
+    <!-- Patient Profile -->
+
+    <div class="card detail-card">
+
+        <div class="card-header">
+            Patient Profile
         </div>
 
         <div class="card-body p-4">
 
-            <h5 class="section-title">Patient Profile</h5>
-
-            <table class="table table-bordered">
-
-                <tr>
-                    <th>Patient Name</th>
-                    <td>{{ patient.name }}</td>
-                </tr>
-
-                <tr>
-                    <th>Age</th>
-                    <td>{{ patient.age }}</td>
-                </tr>
-
-                <tr>
-                    <th>Gender</th>
-                    <td>{{ patient.gender }}</td>
-                </tr>
-
-                <tr>
-                    <th>Area</th>
-                    <td>{{ patient.area }}</td>
-                </tr>
-
-                <tr>
-                    <th>Area Type</th>
-                    <td>{{ patient.area_type }}</td>
-                </tr>
-
-                <tr>
-                    <th>House Type</th>
-                    <td>{{ patient.house_type }}</td>
-                </tr>
-
-            </table>
-
-
-            <h5 class="section-title mt-4">
-                Clinical Symptoms
+            <h5 class="section-title">
+                Personal Information
             </h5>
 
-            <table class="table table-bordered">
+            <div class="table-responsive">
 
-                <tr>
-                    <th>Fever</th>
-                    <td>{{ patient.fever|yesno:"Yes,No" }}</td>
-                </tr>
+                <table class="table table-bordered">
 
-                <tr>
-                    <th>Headache</th>
-                    <td>{{ patient.headache|yesno:"Yes,No" }}</td>
-                </tr>
+                    <tr>
+                        <th>Patient ID</th>
+                        <td>{{ patient.id }}</td>
+                    </tr>
 
-                <tr>
-                    <th>Vomiting</th>
-                    <td>{{ patient.vomiting|yesno:"Yes,No" }}</td>
-                </tr>
+                    <tr>
+                        <th>Patient Name</th>
+                        <td>{{ patient.name }}</td>
+                    </tr>
 
-                <tr>
-                    <th>Joint Pain</th>
-                    <td>{{ patient.joint_pain|yesno:"Yes,No" }}</td>
-                </tr>
+                    <tr>
+                        <th>Age</th>
+                        <td>{{ patient.age }}</td>
+                    </tr>
 
-                <tr>
-                    <th>Rash</th>
-                    <td>{{ patient.rash|yesno:"Yes,No" }}</td>
-                </tr>
+                    <tr>
+                        <th>Gender</th>
+                        <td>{{ patient.gender }}</td>
+                    </tr>
 
-            </table>
+                    <tr>
+                        <th>Area</th>
+                        <td>{{ patient.area }}</td>
+                    </tr>
 
+                    <tr>
+                        <th>Area Type</th>
+                        <td>{{ patient.area_type }}</td>
+                    </tr>
 
-            <h5 class="section-title mt-4">
-                Laboratory Test Results
-            </h5>
+                    <tr>
+                        <th>House Type</th>
+                        <td>{{ patient.house_type }}</td>
+                    </tr>
 
-            <table class="table table-bordered">
-
-                <tr>
-                    <th>NS1</th>
-                    <td>{{ patient.ns1 }}</td>
-                </tr>
-
-                <tr>
-                    <th>IgG</th>
-                    <td>{{ patient.igg }}</td>
-                </tr>
-
-                <tr>
-                    <th>IgM</th>
-                    <td>{{ patient.igm }}</td>
-                </tr>
-
-            </table>
-
-
-            <div class="alert alert-info mt-4">
-
-                <strong>Machine Learning Prediction</strong>
-
-                <p class="mb-0">
-                    ML Prediction integration is pending.
-                    Patient information has been saved successfully.
-                </p>
+                </table>
 
             </div>
-
-
-            <a href="{% url 'patient_create' %}"
-               class="btn btn-info text-white">
-
-                Add Another Patient
-
-            </a>
 
         </div>
 
     </div>
 
+
+    <!-- Clinical Symptoms -->
+
+    <div class="card detail-card">
+
+        <div class="card-header">
+            Clinical Symptoms
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="section-title">
+                Patient Symptoms
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered">
+
+                    <tr>
+                        <th>Fever</th>
+                        <td>{{ patient.fever|yesno:"Yes,No" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Headache</th>
+                        <td>{{ patient.headache|yesno:"Yes,No" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Vomiting</th>
+                        <td>{{ patient.vomiting|yesno:"Yes,No" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Joint Pain</th>
+                        <td>{{ patient.joint_pain|yesno:"Yes,No" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Rash</th>
+                        <td>{{ patient.rash|yesno:"Yes,No" }}</td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Laboratory Results -->
+
+    <div class="card detail-card">
+
+        <div class="card-header">
+            Laboratory Test Results
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="section-title">
+                Diagnostic Test Information
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered">
+
+                    <tr>
+                        <th>NS1</th>
+                        <td>{{ patient.ns1 }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>IgG</th>
+                        <td>{{ patient.igg }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>IgM</th>
+                        <td>{{ patient.igm }}</td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Prediction Information -->
+
+    <div class="alert alert-info shadow-sm">
+
+        <h5 class="fw-bold">
+            Machine Learning Prediction
+        </h5>
+
+        <p class="mb-0">
+            ML prediction integration is separate from this patient
+            profile. To generate a prediction, use the Prediction page.
+        </p>
+
+        <a href="{% url 'prediction_home' %}"
+           class="btn btn-info text-white mt-3">
+            Go to Prediction
+        </a>
+
+    </div>
+
+
+    <!-- Action Buttons -->
+
+    <div class="action-buttons">
+
+        <a href="{% url 'patient_update' patient.pk %}"
+           class="btn btn-warning">
+            Edit Patient
+        </a>
+
+        <a href="{% url 'patient_create' %}"
+           class="btn btn-primary">
+            + Add Another Patient
+        </a>
+
+        <a href="{% url 'patient_list' %}"
+           class="btn btn-secondary">
+            Back to Patient List
+        </a>
+
+    </div>
+
 </div>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+    &copy; 2026 DengueGuard | Machine Learning-Based Dengue Prediction System
+</footer>
 
 </body>
 </html>

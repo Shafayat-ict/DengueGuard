@@ -2,6 +2,10 @@
 from django.db import models
 
 
+# ==========================================
+# 1. Patient Information Model
+# ==========================================
+
 class Patient(models.Model):
 
     GENDER_CHOICES = [
@@ -29,7 +33,9 @@ class Patient(models.Model):
     ]
 
     name = models.CharField(max_length=150)
+
     age = models.PositiveIntegerField()
+
     gender = models.CharField(
         max_length=10,
         choices=GENDER_CHOICES
@@ -77,3 +83,52 @@ class Patient(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.age}"
+
+
+# ==========================================
+# 2. Prediction History Model
+# ==========================================
+
+class PredictionRecord(models.Model):
+
+    # Patient Information
+    patient_id = models.CharField(
+        max_length=50,
+        db_index=True
+    )
+
+    gender = models.CharField(max_length=10)
+
+    age = models.PositiveIntegerField()
+
+    area = models.CharField(max_length=100)
+
+    area_type = models.CharField(max_length=30)
+
+    house_type = models.CharField(max_length=30)
+
+    # Diagnostic Test Information
+    ns1 = models.PositiveSmallIntegerField()
+
+    igm = models.PositiveSmallIntegerField()
+
+    igg = models.PositiveSmallIntegerField()
+
+    # Early Risk Model Result
+    early_prediction = models.PositiveSmallIntegerField()
+
+    early_probability = models.FloatField()
+
+    # Diagnostic Model Result
+    diagnostic_prediction = models.PositiveSmallIntegerField()
+
+    diagnostic_probability = models.FloatField()
+
+    # Prediction Date and Time
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.patient_id} - {self.created_at}"

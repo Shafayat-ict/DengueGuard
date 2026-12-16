@@ -30,14 +30,74 @@ def allowed_dashboard_user(user):
 def dashboard_home(request):
 
     # ==========================================
-    # 1. LOAD DATASET
+    # 1. LOAD ORIGINAL DATASET
     # ==========================================
 
     dataset_path = settings.BASE_DIR / 'dengue_dataset.csv'
     df = pd.read_csv(dataset_path)
 
     # ==========================================
-    # 2. LOAD MACHINE LEARNING EVALUATION REPORTS
+    # 2. SYNTHETIC WEATHER DATA
+    # ==========================================
+
+    weather_path = (
+        settings.BASE_DIR /
+        'dengue_dataset_with_synthetic_weather.csv'
+    )
+
+    weather_df = pd.read_csv(weather_path)
+
+    weather_df['Date'] = pd.to_datetime(
+        weather_df['Date'],
+        errors='coerce'
+    )
+
+    weather_df = weather_df.dropna(
+        subset=['Date', 'Temperature', 'Humidity', 'Rainfall']
+    )
+
+    monthly_weather = (
+        weather_df
+        .groupby(weather_df['Date'].dt.month)
+        .agg(
+            avg_temperature=('Temperature', 'mean'),
+            avg_humidity=('Humidity', 'mean'),
+            avg_rainfall=('Rainfall', 'mean')
+        )
+        .reindex(range(1, 13))
+    )
+
+    weather_month_labels = [
+        'Jan', 'Feb', 'Mar', 'Apr',
+        'May', 'Jun', 'Jul', 'Aug',
+        'Sep', 'Oct', 'Nov', 'Dec'
+    ]
+
+    weather_temperature_values = (
+        monthly_weather['avg_temperature']
+        .round(2).fillna(0).tolist()
+    )
+
+    weather_humidity_values = (
+        monthly_weather['avg_humidity']
+        .round(2).fillna(0).tolist()
+    )
+
+    weather_rainfall_values = (
+        monthly_weather['avg_rainfall']
+        .round(2).fillna(0).tolist()
+    )
+
+    weather_monthly_records = (
+        weather_df
+        .groupby(weather_df['Date'].dt.month)
+        .size()
+        .reindex(range(1, 13), fill_value=0)
+        .tolist()
+    )
+
+    # ==========================================
+    # 3. LOAD MACHINE LEARNING EVALUATION REPORTS
     # ==========================================
 
     report_path = settings.BASE_DIR / 'ml_models'
@@ -83,7 +143,7 @@ def dashboard_home(request):
     ).round(2).tolist()
 
     # ==========================================
-    # 3. MODEL PERFORMANCE ANALYSIS
+    # 4. MODEL PERFORMANCE ANALYSIS
     # ==========================================
 
     # Select Early Risk Model using highest F1 Score
@@ -138,7 +198,7 @@ def dashboard_home(request):
     }
 
     # ==========================================
-    # 4. PATIENT STATISTICS
+    # 5. PATIENT STATISTICS
     # ==========================================
 
     total_patients = len(df)
@@ -156,7 +216,7 @@ def dashboard_home(request):
     )
 
     # ==========================================
-    # 5. GENDER DISTRIBUTION
+    # 6. GENDER DISTRIBUTION
     # ==========================================
 
     gender_counts = df['Gender'].value_counts()
@@ -165,7 +225,7 @@ def dashboard_home(request):
     gender_values = gender_counts.values.tolist()
 
     # ==========================================
-    # 6. AGE DISTRIBUTION
+    # 7. AGE DISTRIBUTION
     # ==========================================
 
     age_bins = [
@@ -189,7 +249,7 @@ def dashboard_home(request):
     age_values = age_counts.values.tolist()
 
     # ==========================================
-    # 7. AREA DISTRIBUTION
+    # 8. AREA DISTRIBUTION
     # ==========================================
 
     area_counts = df['Area'].value_counts()
@@ -198,7 +258,7 @@ def dashboard_home(request):
     area_values = area_counts.values.tolist()
 
     # ==========================================
-    # 8. AREA TYPE DISTRIBUTION
+    # 9. AREA TYPE DISTRIBUTION
     # ==========================================
 
     area_type_counts = df['AreaType'].value_counts()
@@ -207,7 +267,7 @@ def dashboard_home(request):
     area_type_values = area_type_counts.values.tolist()
 
     # ==========================================
-    # 9. HOUSE TYPE DISTRIBUTION
+    # 10. HOUSE TYPE DISTRIBUTION
     # ==========================================
 
     house_type_counts = df['HouseType'].value_counts()
@@ -216,7 +276,7 @@ def dashboard_home(request):
     house_type_values = house_type_counts.values.tolist()
 
     # ==========================================
-    # 10. AREA-WISE DENGUE RISK ANALYSIS
+    # 11. AREA-WISE DENGUE RISK ANALYSIS
     # ==========================================
 
     risk_df = df[['Area', 'Outcome']].copy()
@@ -313,7 +373,7 @@ def dashboard_home(request):
     )
 
     # ==========================================
-    # 11. ADVANCED OUTCOME-BASED EDA
+    # 12. ADVANCED OUTCOME-BASED EDA
     # ==========================================
 
     # AreaType-wise Dengue Positive Rate
@@ -375,7 +435,7 @@ def dashboard_home(request):
         ]
 
     # ==========================================
-    # 12. DIAGNOSTIC TEST RESULTS
+    # 13. DIAGNOSTIC TEST RESULTS
     # ==========================================
 
     test_labels = [
@@ -399,30 +459,38 @@ def dashboard_home(request):
     ]
 
     # ==========================================
-    # 13. SEND DATA TO HTML
+    # 14. SEND DATA TO HTML
     # ==========================================
 
     context = {
+
+        # Patient Statistics
         'total_patients': total_patients,
         'dengue_positive': dengue_positive,
         'dengue_negative': dengue_negative,
         'total_areas': total_areas,
 
+        # Gender Distribution
         'gender_labels': gender_labels,
         'gender_values': gender_values,
 
+        # Age Distribution
         'age_labels': age_labels,
         'age_values': age_values,
 
+        # Area Distribution
         'area_labels': area_labels,
         'area_values': area_values,
 
+        # Area Type Distribution
         'area_type_labels': area_type_labels,
         'area_type_values': area_type_values,
 
+        # House Type Distribution
         'house_type_labels': house_type_labels,
         'house_type_values': house_type_values,
 
+        # Diagnostic Test Results
         'test_labels': test_labels,
         'ns1_values': ns1_values,
         'igg_values': igg_values,
@@ -464,6 +532,25 @@ def dashboard_home(request):
         'diagnostic_f1_values': diagnostic_f1_values,
         'diagnostic_roc_values': diagnostic_roc_values,
 
+        # ==========================================
+        # SYNTHETIC WEATHER ANALYSIS
+        # ==========================================
+
+        'weather_month_labels': weather_month_labels,
+
+        'weather_temperature_values':
+            weather_temperature_values,
+
+        'weather_humidity_values':
+            weather_humidity_values,
+
+        'weather_rainfall_values':
+            weather_rainfall_values,
+
+        'weather_monthly_records':
+            weather_monthly_records,
+
+        # Final Model Analysis
         'model_analysis': model_analysis,
     }
 

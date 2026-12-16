@@ -3,70 +3,135 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>DengueGuard | Dengue Prediction System</title>
+    <title>DengueGuard | Smart Dengue Prediction Platform</title>
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta name="description"
+          content="DengueGuard is a machine learning based dengue prediction and early risk analysis platform for Dhaka, Bangladesh.">
+
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
 </head>
 
-<body>
+<body class="home-page">
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="logo">DengueGuard</div>
 
-        <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="/dashboard/">Dashboard</a>
-            <a href="/prediction/">Prediction</a>
-            <a href="/admin/">Admin</a>
-        </div>
-    </nav>
+<!-- ================= NAVIGATION ================= -->
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <h1>Welcome to DengueGuard</h1>
+<header class="home-navbar">
 
-        <p>
-            Machine Learning Based Dengue Prediction System.
-            Analyze Dengue Data and Predict Dengue Risk
-            in Dhaka, Bangladesh.
-        </p>
+    <div class="home-container home-nav-inner">
 
-        <a href="/prediction/" class="hero-btn">
-            Start Prediction
+        <!-- Website Logo -->
+        <a href="{% url 'home' %}" class="home-logo">
+            Dengue<span>Guard</span>
         </a>
-    </section>
 
-   
-<!-- Dashboard Overview -->
-<section class="dashboard">
+        <!-- Navigation Links -->
+        <nav class="home-nav-links">
 
-    <h2>Dashboard Overview</h2>
+            <a href="{% url 'home' %}">Home</a>
 
-    <div class="stats-container">
+            <a href="{% url 'dashboard_home' %}">Dashboard</a>
 
-        <div class="stat-card">
-            <h3>Total Patients</h3>
-            <p>{{ total_patients }}</p>
+            <a href="{% url 'prediction_home' %}">Prediction</a>
+
+            <a href="{% url 'patient_list' %}">Patients</a>
+
+            <a href="{% url 'prediction_history' %}">History</a>
+
+            <a href="{% url 'prediction_analytics' %}">Analytics</a>
+
+            <a href="#about">About</a>
+
+            {% if user.is_authenticated %}
+                <a href="/accounts/logout/" class="nav-login">
+                    Logout
+                </a>
+            {% else %}
+                <a href="/accounts/login/" class="nav-login">
+                    Login
+                </a>
+            {% endif %}
+
+        </nav>
+
+        <!-- Contact Number -->
+        <div class="header-contact">
+
+            <span class="contact-icon">☎</span>
+
+            <div class="contact-info">
+                <small>Contact Us</small>
+
+                <a href="tel:+8801305692032">
+                    +8801305692032
+                </a>
+            </div>
+
         </div>
 
-        <div class="stat-card">
-            <h3>Dengue Positive</h3>
-            <p>{{ dengue_positive }}</p>
+    </div>
+
+</header>
+
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="home-hero">
+
+    <div class="home-container hero-content">
+
+        <div class="hero-text">
+
+            <span class="hero-tag">
+                SMART HEALTHCARE TECHNOLOGY
+            </span>
+
+            <h1>
+                Smarter Dengue
+                <span>Prediction.</span>
+                Better Prevention.
+            </h1>
+
+            <p>
+                DengueGuard is a Machine Learning Based Dengue
+                Prediction System designed to analyze patient
+                information, identify dengue risk and support
+                early awareness in Dhaka, Bangladesh.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{% url 'prediction_home' %}"
+                   class="home-btn home-btn-primary">
+                    Start Prediction →
+                </a>
+
+                <a href="{% url 'dashboard_home' %}"
+                   class="home-btn home-btn-outline">
+                    Explore Dashboard
+                </a>
+
+            </div>
+
         </div>
 
-        <div class="stat-card">
-            <h3>Dengue Negative</h3>
-            <p>{{ dengue_negative }}</p>
-        </div>
 
-        <div class="stat-card">
-            <h3>Areas Analyzed</h3>
-            <p>{{ areas_analyzed }}</p>
+        <div class="hero-visual">
+
+            <div class="medical-icon">🩺</div>
+
+            <h3>Intelligent Dengue Analysis</h3>
+
+            <p>
+                Machine Learning Based Risk Assessment
+                and Diagnostic Prediction.
+            </p>
+
         </div>
 
     </div>
@@ -74,12 +139,405 @@
 </section>
 
 
-    <!-- Footer -->
-    <footer>
+<!-- ================= TRUST STRIP ================= -->
+
+<section class="trust-strip">
+
+    <div class="home-container trust-items">
+
+        <div class="trust-item">
+            <strong>✓ Machine Learning Based</strong>
+        </div>
+
+        <div class="trust-item">
+            <strong>✓ Patient Data Analysis</strong>
+        </div>
+
+        <div class="trust-item">
+            <strong>✓ Early Risk Awareness</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= STATISTICS ================= -->
+
+<section class="home-section stats-section">
+
+    <div class="home-container">
+
+        <div class="section-heading">
+
+            <span>PROJECT OVERVIEW</span>
+
+            <h2>DengueGuard Statistics</h2>
+
+            <p>
+                An overview of the dengue dataset used
+                in our machine learning analysis.
+            </p>
+
+        </div>
+
+
+        <div class="home-stats">
+
+            <div class="home-stat-card">
+
+                <div class="home-stat-icon">👥</div>
+
+                <h3>Total Patients</h3>
+
+                <h2>{{ total_patients }}</h2>
+
+            </div>
+
+
+            <div class="home-stat-card positive">
+
+                <div class="home-stat-icon">📊</div>
+
+                <h3>Dengue Positive</h3>
+
+                <h2>{{ dengue_positive }}</h2>
+
+            </div>
+
+
+            <div class="home-stat-card negative">
+
+                <div class="home-stat-icon">🛡️</div>
+
+                <h3>Dengue Negative</h3>
+
+                <h2>{{ dengue_negative }}</h2>
+
+            </div>
+
+
+            <div class="home-stat-card areas">
+
+                <div class="home-stat-icon">📍</div>
+
+                <h3>Areas Analyzed</h3>
+
+                <h2>{{ areas_analyzed }}</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= SERVICES ================= -->
+
+<section class="home-section">
+
+    <div class="home-container">
+
+        <div class="section-heading">
+
+            <span>OUR PLATFORM</span>
+
+            <h2>Our Healthcare Solutions</h2>
+
+            <p>
+                Explore the intelligent features of
+                the DengueGuard platform.
+            </p>
+
+        </div>
+
+
+        <div class="services-grid">
+
+
+            <div class="service-card">
+
+                <div class="service-icon">🤖</div>
+
+                <h3>Early Risk Prediction</h3>
+
+                <p>
+                    Analyze demographic and environmental
+                    area-related patient information to
+                    estimate potential dengue risk.
+                </p>
+
+                <a href="{% url 'prediction_home' %}">
+                    Start Prediction →
+                </a>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">🔬</div>
+
+                <h3>Diagnostic Prediction</h3>
+
+                <p>
+                    Use diagnostic test information
+                    including NS1, IgG and IgM for
+                    machine learning based analysis.
+                </p>
+
+                <a href="{% url 'prediction_home' %}">
+                    Explore Prediction →
+                </a>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">👨‍⚕️</div>
+
+                <h3>Patient Management</h3>
+
+                <p>
+                    Manage patient information,
+                    maintain records and access
+                    patient details.
+                </p>
+
+                <a href="{% url 'patient_list' %}">
+                    Manage Patients →
+                </a>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">📈</div>
+
+                <h3>Data Analytics</h3>
+
+                <p>
+                    Explore dengue trends, patient
+                    distributions and area-wise
+                    risk analysis.
+                </p>
+
+                <a href="{% url 'prediction_analytics' %}">
+                    View Analytics →
+                </a>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">📋</div>
+
+                <h3>Prediction History</h3>
+
+                <p>
+                    Review previous prediction
+                    records and access saved
+                    prediction information.
+                </p>
+
+                <a href="{% url 'prediction_history' %}">
+                    View History →
+                </a>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <div class="service-icon">📊</div>
+
+                <h3>Performance Dashboard</h3>
+
+                <p>
+                    Explore project statistics,
+                    machine learning performance
+                    and data visualizations.
+                </p>
+
+                <a href="{% url 'dashboard_home' %}">
+                    Open Dashboard →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ABOUT ================= -->
+
+<section class="home-section about-section" id="about">
+
+    <div class="home-container about-grid">
+
+        <div class="about-visual">
+            🧬
+        </div>
+
+
+        <div class="about-content">
+
+            <span>ABOUT DENGUEGUARD</span>
+
+            <h2>
+                Technology for Better Dengue Awareness
+            </h2>
+
+            <p>
+                DengueGuard is an academic machine learning
+                project developed to explore how data science
+                can support dengue risk prediction and analysis.
+            </p>
+
+            <p>
+                The platform combines patient information,
+                machine learning algorithms and interactive
+                visualizations to demonstrate a data-driven
+                approach to dengue awareness.
+            </p>
+
+
+            <ul class="about-points">
+
+                <li>✓ Machine Learning Model Comparison</li>
+
+                <li>✓ Early Risk and Diagnostic Models</li>
+
+                <li>✓ Patient Data Management</li>
+
+                <li>✓ Interactive Data Visualization</li>
+
+                <li>✓ Area-wise Dengue Risk Analysis</li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CALL TO ACTION ================= -->
+
+<section class="home-cta">
+
+    <div class="home-container">
+
+        <h2>Explore the DengueGuard Platform</h2>
+
         <p>
-            © 2026 DengueGuard | Machine Learning Dengue Prediction Project
+            Discover machine learning based dengue prediction
+            and explore the platform's analytical features.
         </p>
-    </footer>
+
+        <a href="{% url 'prediction_home' %}"
+           class="home-btn home-btn-primary">
+            Get Started Now →
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="home-footer">
+
+    <div class="home-container">
+
+        <div class="footer-grid">
+
+
+            <div>
+
+                <h3>DengueGuard</h3>
+
+                <p>
+                    Machine Learning Based Dengue Prediction
+                    and Early Risk Analysis System.
+                </p>
+
+                <p>
+                    Dhaka, Bangladesh
+                </p>
+
+            </div>
+
+
+            <div>
+
+                <h3>Quick Links</h3>
+
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="{% url 'dashboard_home' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'prediction_home' %}">
+                    Prediction
+                </a>
+
+                <a href="#about">About Us</a>
+
+            </div>
+
+
+            <div>
+
+                <h3>Platform</h3>
+
+                <a href="{% url 'patient_list' %}">
+                    Patient Management
+                </a>
+
+                <a href="{% url 'prediction_history' %}">
+                    Prediction History
+                </a>
+
+                <a href="{% url 'prediction_analytics' %}">
+                    Analytics
+                </a>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; 2026 DengueGuard.
+                Academic Machine Learning Project.
+            </p>
+
+            <p>
+                This platform is for educational and research
+                purposes and does not replace professional
+                medical diagnosis or advice.
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
 
 </body>
 </html>

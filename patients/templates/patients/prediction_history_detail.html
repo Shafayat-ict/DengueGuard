@@ -1,0 +1,367 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction Details | DengueGuard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #173b65;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            color: white;
+            background: #1769aa;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #105487;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            color: #173b65;
+            font-size: 19px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #edf0f4;
+            padding-bottom: 12px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 12px;
+            background: #f7f9fc;
+            border-radius: 8px;
+        }
+
+        .info-item label {
+            display: block;
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .info-item strong {
+            color: #263445;
+            font-size: 15px;
+        }
+
+        .model-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .result-box {
+            padding: 22px;
+            border-radius: 10px;
+            background: #f7f9fc;
+            border: 1px solid #e5eaf0;
+        }
+
+        .result-box h3 {
+            color: #173b65;
+            margin-bottom: 18px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .positive {
+            color: #b42318;
+            background: #fee4e2;
+        }
+
+        .negative {
+            color: #067647;
+            background: #d1fadf;
+        }
+
+        .probability {
+            font-size: 25px;
+            font-weight: bold;
+            color: #1769aa;
+            margin-bottom: 12px;
+        }
+
+        .progress {
+            height: 10px;
+            background: #e5eaf0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1769aa;
+            border-radius: 10px;
+        }
+
+        .disclaimer {
+            background: #fff8e6;
+            border-left: 4px solid #e6a23c;
+            padding: 17px;
+            border-radius: 7px;
+            color: #775719;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8793a1;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .info-grid,
+            .model-result {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <h1>Prediction Details</h1>
+            <p class="subtitle">
+                DengueGuard Patient Prediction Report
+            </p>
+        </div>
+
+        <a href="{% url 'prediction_history' %}" class="btn">
+            Back to History
+        </a>
+    </div>
+
+
+    <!-- Patient Information -->
+    <div class="card">
+
+        <h2>Patient Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <label>Patient ID</label>
+                <strong>{{ record.patient_id }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Gender</label>
+                <strong>{{ record.gender }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Age</label>
+                <strong>{{ record.age }} Years</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Area</label>
+                <strong>{{ record.area }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Area Type</label>
+                <strong>{{ record.area_type }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>House Type</label>
+                <strong>{{ record.house_type }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>NS1 Test</label>
+                <strong>{{ record.ns1 }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>IgM Test</label>
+                <strong>{{ record.igm }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>IgG Test</label>
+                <strong>{{ record.igg }}</strong>
+            </div>
+
+            <div class="info-item">
+                <label>Prediction Date</label>
+                <strong>
+                    {{ record.created_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Model Results -->
+    <div class="card">
+
+        <h2>Machine Learning Prediction Results</h2>
+
+        <div class="model-result">
+
+            <!-- Early Risk -->
+            <div class="result-box">
+
+                <h3>Early Risk Model</h3>
+
+                {% if record.early_prediction == 1 %}
+                    <span class="status positive">
+                        Positive
+                    </span>
+                {% else %}
+                    <span class="status negative">
+                        Negative
+                    </span>
+                {% endif %}
+
+                <p>Estimated Model Probability</p>
+
+                <div class="probability">
+                    {{ record.early_probability|floatformat:2 }}%
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-fill"
+                        style="width: {{ record.early_probability }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <!-- Diagnostic -->
+            <div class="result-box">
+
+                <h3>Diagnostic Model</h3>
+
+                {% if record.diagnostic_prediction == 1 %}
+                    <span class="status positive">
+                        Positive
+                    </span>
+                {% else %}
+                    <span class="status negative">
+                        Negative
+                    </span>
+                {% endif %}
+
+                <p>Estimated Model Probability</p>
+
+                <div class="probability">
+                    {{ record.diagnostic_probability|floatformat:2 }}%
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-fill"
+                        style="width: {{ record.diagnostic_probability }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+        <strong>Medical Disclaimer:</strong>
+        These results are generated by machine learning models
+        for academic and research purposes. They are not a
+        confirmed medical diagnosis. Clinical decisions should
+        be made by qualified healthcare professionals.
+    </div>
+
+
+    <div class="footer">
+        DengueGuard | Machine Learning-Based Dengue Prediction System
+    </div>
+
+</div>
+
+</body>
+</html>
