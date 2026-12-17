@@ -109,30 +109,61 @@
 
             <div class="row g-3">
 
+                <!-- Patient ID -->
+
+                <div class="col-md-6">
+                    <label class="form-label">Patient ID</label>
+                    {{ form.patient_id }}
+
+                    {% if form.patient_id.errors %}
+                        <div class="text-danger small">
+                            {{ form.patient_id.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+
+                <!-- Patient Name -->
+
                 <div class="col-md-6">
                     <label class="form-label">Patient Name</label>
                     {{ form.name }}
                 </div>
+
+
+                <!-- Age -->
 
                 <div class="col-md-6">
                     <label class="form-label">Age</label>
                     {{ form.age }}
                 </div>
 
+
+                <!-- Gender -->
+
                 <div class="col-md-6">
                     <label class="form-label">Gender</label>
                     {{ form.gender }}
                 </div>
+
+
+                <!-- Area -->
 
                 <div class="col-md-6">
                     <label class="form-label">Area</label>
                     {{ form.area }}
                 </div>
 
+
+                <!-- Area Type -->
+
                 <div class="col-md-6">
                     <label class="form-label">Area Type</label>
                     {{ form.area_type }}
                 </div>
+
+
+                <!-- House Type -->
 
                 <div class="col-md-6">
                     <label class="form-label">House Type</label>

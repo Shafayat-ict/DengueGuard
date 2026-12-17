@@ -173,46 +173,12 @@ def prediction_home(request):
             ),
         }
 
-        # ==================================
-        # 9. Save Prediction to Database
-        # ==================================
-
-        PredictionRecord.objects.create(
-
-            # Patient Information
-            patient_id=patient_id,
-            gender=gender,
-            age=age,
-            area=area,
-            area_type=area_type,
-            house_type=house_type,
-
-            # Diagnostic Test Information
-            ns1=ns1,
-            igm=igm,
-            igg=igg,
-
-            # Early Risk Model Result
-            early_prediction=early_prediction,
-            early_probability=round(
-                early_probability * 100, 2
-            ),
-
-            # Diagnostic Model Result
-            diagnostic_prediction=diagnostic_prediction,
-            diagnostic_probability=round(
-                diagnostic_probability * 100, 2
-            ),
-        )
-
         
-        # ==================================
+        # ======================================
         # 9. Save Prediction to Database
-        # ==================================
+        # ======================================
 
         PredictionRecord.objects.create(
-
-            # Patient Information
             patient_id=patient_id,
             gender=gender,
             age=age,
@@ -220,18 +186,15 @@ def prediction_home(request):
             area_type=area_type,
             house_type=house_type,
 
-            # Diagnostic Test Information
             ns1=ns1,
             igm=igm,
             igg=igg,
 
-            # Early Risk Model Result
             early_prediction=early_prediction,
             early_probability=round(
                 early_probability * 100, 2
             ),
 
-            # Diagnostic Model Result
             diagnostic_prediction=diagnostic_prediction,
             diagnostic_probability=round(
                 diagnostic_probability * 100, 2

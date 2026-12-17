@@ -67,40 +67,69 @@
                     </div>
                 {% endif %}
 
+                <!-- Patient Profile -->
+
                 <h5 class="section-title">
                     Patient Profile
                 </h5>
+
+                <!-- Patient ID -->
+
+                <div class="mb-3">
+                    <label class="form-label">Patient ID</label>
+                    {{ form.patient_id }}
+
+                    {% if form.patient_id.errors %}
+                        <div class="text-danger small">
+                            {{ form.patient_id.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Patient Name -->
 
                 <div class="mb-3">
                     <label class="form-label">Patient Name</label>
                     {{ form.name }}
                 </div>
 
+                <!-- Age -->
+
                 <div class="mb-3">
                     <label class="form-label">Age</label>
                     {{ form.age }}
                 </div>
+
+                <!-- Gender -->
 
                 <div class="mb-3">
                     <label class="form-label">Gender</label>
                     {{ form.gender }}
                 </div>
 
+                <!-- Area -->
+
                 <div class="mb-3">
                     <label class="form-label">Area</label>
                     {{ form.area }}
                 </div>
+
+                <!-- Area Type -->
 
                 <div class="mb-3">
                     <label class="form-label">Area Type</label>
                     {{ form.area_type }}
                 </div>
 
+                <!-- House Type -->
+
                 <div class="mb-3">
                     <label class="form-label">House Type</label>
                     {{ form.house_type }}
                 </div>
 
+
+                <!-- Clinical Symptoms -->
 
                 <h5 class="section-title">
                     Clinical Symptoms
@@ -142,6 +171,8 @@
                 </div>
 
 
+                <!-- Laboratory Test Results -->
+
                 <h5 class="section-title">
                     Laboratory Test Results
                 </h5>
@@ -161,6 +192,8 @@
                     {{ form.igm }}
                 </div>
 
+
+                <!-- Submit Buttons -->
 
                 <div class="mt-4">
 

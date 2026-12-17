@@ -31,7 +31,13 @@ class Patient(models.Model):
         ('Negative', 'Negative'),
         ('Not Done', 'Not Done'),
     ]
-
+    # Unique Patient ID
+    patient_id = models.CharField(
+        max_length=50,
+        unique=True,
+        null=False,
+        blank=False
+    )
     name = models.CharField(max_length=150)
 
     age = models.PositiveIntegerField()

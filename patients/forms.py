@@ -9,6 +9,7 @@ class PatientForm(forms.ModelForm):
         model = Patient
 
         fields = [
+            'patient_id',
             'name',
             'age',
             'gender',
@@ -26,6 +27,11 @@ class PatientForm(forms.ModelForm):
         ]
 
         widgets = {
+            'patient_id': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Example: DG0006 or PAT-2026-001'
+            }),
+
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Enter patient name'
@@ -67,6 +73,34 @@ class PatientForm(forms.ModelForm):
             }),
         }
 
+    # Patient ID Validation
+    def clean_patient_id(self):
+        patient_id = self.cleaned_data['patient_id']
+
+        patient_id = patient_id.strip().upper()
+
+        if not patient_id:
+            raise forms.ValidationError(
+                "Patient ID is required."
+            )
+
+        existing_patient = Patient.objects.filter(
+            patient_id__iexact=patient_id
+        )
+
+        if self.instance and self.instance.pk:
+            existing_patient = existing_patient.exclude(
+                pk=self.instance.pk
+            )
+
+        if existing_patient.exists():
+            raise forms.ValidationError(
+                "This Patient ID already exists. Please use a unique ID."
+            )
+
+        return patient_id
+
+    # Age Validation
     def clean_age(self):
         age = self.cleaned_data['age']
 
